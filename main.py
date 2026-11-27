@@ -1,30 +1,81 @@
-import pygame as pg
-from pygame.locals import *
+VERSION = "0.4"
+
+try:
+    import sys
+    import Ball
+    import os
+    import getopt
+    import pygame as pg
+    from socket import *
+    from pygame.locals import *
+except ImportError, err:
+    print(f"couldn't load module. {err}")
+    sys.exit(2)
+
+main_dir = os.path.split(os.path.abspath(__file__))[0]
+data_dir = os.path.join(main_dir, "data")
+
+def load_png(name): # Loads an image from the data folder given the name "name" 
+    fullname = os.path.join(data_dir, name)
+    try: 
+        image = pg.image.load(fullname)
+        if image.get_alpha is None:
+            image.convert()
+        else:
+            image.convert_alpha()
+    except FileNotFoundError:
+        print(f"Cannot load image: {fullname}") 
+    
+    return image, image.get_rect()
+
+def load_sound(name): #loads a sound file from folder data with name "name" 
+    class NoneSound:
+        def play(self):
+            pass
+
+    if not pg.mixer or not pg.mixer.get_init():
+        return NoneSound()
+
+    fullname = os.path.join(data_dir, name)
+    sound = pg.mixer.Sound(fullname)
+
+    return sound
+
+
 
 def main():
     pg.init()
-    screen = pg.display.set_mode((800,600))
-    pg.display.set_caption("test program")
+    screen = pg.display.set_mode((1080,800))
+    pg.display.set_caption("Pong")
 
     background = pg.Surface(screen.get_size())
     background = background.convert()
-    background.fill((250, 250, 250))
+    background.fill((0, 0, 0))
 
-    font = pg.font.Font(None, 36)
-    text = font.render("Hello There General Kenobi", 1, (10, 10, 10))
-    textpos = text.get_rect()
-    textpos.centerx = background.get_rect().centerx
-    background.blit(text, textpos)
 
-    screen.blit(background, (0,0))
+    #initialize ball
+    speed = 10
+    ball = Ball.Ball(0,0,(0.47,speed))
+
+
+    ballsprite = pg.sprite.Group(ball)
+
+    screen.blit(background, (0, 0))
     pg.display.flip()
 
+    clock = pg.time.Clock()
+
     while True:
+        clock.tick(60)
+
         for event in pg.event.get():
             if event.type == QUIT:
                 return
 
-        screen.blit(background, (0, 0))
+        
+        screen.blit(background, ball.rect, ball.rect)
+        ballsprite.update()
+        ballsprite.draw(screen)
         pg.display.flip()
 
 if __name__ == '__main__': main()
