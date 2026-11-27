@@ -16,18 +16,20 @@ class Ball(pg.sprite.Sprite):
         self.rect = newpos
         (angle, z) = self.vector
 
+        #Check if the ball has hit any walls/ceiling/floor
         if not self.area.contains(newpos):
             tl = not self.area.collidepoint(newpos.topleft)
             tr = not self.area.collidepoint(newpos.topright)
             bl = not self.area.collidepoint(newpos.bottomleft)
             br = not self.area.collidepoint(newpos.bottomright)
-            if tr and tl or (br and bl):
+            if tr and tl or (br and bl): # if floor or ceiling ivert the angle 
                 angle = -angle
-            if tr and br:
+            if tr and br: # if right wall bounce off it 
                 angle = math.pi - angle
-            if tl and bl:
+            if tl and bl: # if left wall bounce off it 
                 angle = math.pi - angle
 
+        #store the new angle 
         self.vector = (angle,z)
 
     def calcnewpos(self,rect,vector):

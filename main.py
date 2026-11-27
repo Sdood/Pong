@@ -45,9 +45,11 @@ def load_sound(name): #loads a sound file from folder data with name "name"
 
 def main():
     pg.init()
+    #Set size of the screen and the name of the program
     screen = pg.display.set_mode((1080,800))
     pg.display.set_caption("Pong")
 
+    #Set the backgorund to black
     background = pg.Surface(screen.get_size())
     background = background.convert()
     background.fill((0, 0, 0))
@@ -60,19 +62,24 @@ def main():
 
     ballsprite = pg.sprite.Group(ball)
 
+    #Render the objects into the background 
     screen.blit(background, (0, 0))
     pg.display.flip()
 
+    #set clock for tick updates
     clock = pg.time.Clock()
 
     while True:
+        #set tick updates at 60
         clock.tick(60)
 
         for event in pg.event.get():
-            if event.type == QUIT:
+            if event.type == QUIT: #If the user presses the close button clos e the program
+                return
+            elif event.type == pg.KEYDOWN and event.key == pg.K_ESCAPE: #If the user presses the escape button close the program
                 return
 
-        
+        # update the objects and the screen
         screen.blit(background, ball.rect, ball.rect)
         ballsprite.update()
         ballsprite.draw(screen)
